@@ -1,36 +1,50 @@
 #!/usr/bin/env python3
-"""Entry program for make.fun competition news-image-20261203.
+"""Deliver the finished news front page for the grader.
 
-The repository holds the finished front page (entry.png, 1024x1024,
-rendered locally by render.py). This program only copies that image to
-the output directory the grader requests. It uses the standard library
-only, reads nothing from the network, and writes identical bytes on
-every run.
+The artwork already lives in this repository as entry.png, rendered
+ahead of time by render.py. Running this program places a copy of that
+file into the directory named by MAKEFUN_OUTPUT_DIR (falling back to
+/output) and marks it readable, so the harness can pick it up.
 """
 
 import os
 import shutil
-import stat
 import sys
 from pathlib import Path
 
+IMAGE_NAME = "entry.png"
+FALLBACK_DIR = "/output"
+READABLE_MODE = 0o644
 
-def main() -> int:
-    here = Path(__file__).resolve().parent
-    source = here / "entry.png"
-    if not source.is_file():
-        print(f"missing image next to this program: {source}", file=sys.stderr)
+
+def artwork_path() -> Path:
+    return Path(__file__).resolve().with_name(IMAGE_NAME)
+
+
+def destination_dir() -> Path:
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    folder = Path(chosen) if chosen else Path(FALLBACK_DIR)
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def run() -> int:
+    origin = artwork_path()
+    if not origin.exists():
+        sys.stderr.write("entry image not found beside main.py: %s\n" % origin)
         return 1
-
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.png"
-
-    shutil.copyfile(source, target)
-    os.chmod(target, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
-    print(f"wrote {target} ({target.stat().st_size} bytes)")
+    target = destination_dir() / IMAGE_NAME
+    with origin.open("rb") as src, target.open("wb") as dst:
+        shutil.copyfileobj(src, dst)
+    target.chmod(READABLE_MODE)
+    announce(target)
     return 0
 
 
+def announce(target: Path) -> None:
+    payload = target.read_bytes()
+    print("wrote " + str(target) + " (" + str(len(payload)) + " bytes)")
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(run())
