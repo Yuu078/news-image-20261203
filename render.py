@@ -93,14 +93,14 @@ SECTIONS = [
         "Rajya Sabha Votes on Delimitation",
         "Kim Heads Home After Beijing Summit",
         "Two AAP MLAs Quit, Join BJP",
-        "Kharge Alleges Coercion on Delimit Bills",
-        "Bondi Memorial Begins Under Police Blitz",
+        "Kharge Alleges Pressure on Delimit Bills",
+        "Bondi Memorial Begins Under Police Sweep",
         "Victoria Cross Recipient Revealed",
         "Flinders Island Blaze Forces Evacuations",
         "Heatwave to Hit 40C in Every Mainland State",
         "BJP MLA's Son Accused in Wedding Shooting",
-        "ASIC Warns of AI-Bot Cold Calls on Super",
-        "UNSW Launches AI Centre with Plug and Play",
+        "ASIC Warns of A.I. Cold Calls on Super",
+        "UNSW Launches A.I. Centre with Plug and Play",
         "BluebottleWatch Launches 3-Day Forecast",
     ]),
     ("NORTH AMERICA", [
@@ -207,7 +207,7 @@ def main():
     f_strip_v = font(SANS_B, 15)
     f_sec = font(SANS_B, 13)
     f_story = font(SANS_B, 13)
-    f_foot = font(SANS, 10)
+    f_foot = font(SANS, 11)
 
     y = 34
     # ---- masthead ------------------------------------------------------
@@ -223,7 +223,7 @@ def main():
     d.line([LEFT, y, RIGHT, y], fill=INK, width=1)
     y += 10
     draw_centered(d, y, f_sub,
-                  "ONE DAY  •  ONE PAGE  •  33 STORIES  •  7 REGIONS",
+                  "ONE DAY  |  ONE PAGE  |  33 STORIES  |  7 REGIONS",
                   fill=FAINT)
     y += 26
 
@@ -301,8 +301,9 @@ def main():
         x = col_x[ci]
         cy = grid_top
         for name, items in col_sections:
-            d.rectangle([x, cy, x + col_w, cy + sec_h - 4], fill=INK)
-            d.text((x + 8, cy + 4), name, font=f_sec, fill=PAPER)
+            d.rectangle([x, cy, x + col_w, cy + sec_h - 4],
+                        fill=(232, 232, 232), outline=INK, width=1)
+            d.text((x + 8, cy + 4), name, font=f_sec, fill=INK)
             cy += sec_h
             for headline in items:
                 hw = text_w(f_story, headline)
@@ -323,12 +324,12 @@ def main():
     d.line([LEFT, y, RIGHT, y], fill=INK, width=1)
     y += 10
     for line in wrap(f_foot, SOURCES_LINE, CW):
-        draw_centered(d, y, f_foot, line, fill=FAINT)
+        draw_centered(d, y, f_foot, line, fill=INK)
         y += 14
     y += 2
     draw_centered(d, y, f_foot,
                   "Every story in this edition is dated Thursday 3 December 2026.",
-                  fill=FAINT)
+                  fill=INK)
     y += 14
     assert y <= H - MARGIN + 14, f"page overflow: bottom y={y}"
 
